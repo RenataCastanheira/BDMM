@@ -1,0 +1,16 @@
+# Neo4j database data & logs
+data/
+logs/
+run/
+neo4j_database/
+neo4j_transactions/
+
+# Environment variables / credentials
+.env
+
+# OS & Editor files
+.DS_Store
+__pycache__/
+*.pyc
+.venv/
+venv/data/transactions/
