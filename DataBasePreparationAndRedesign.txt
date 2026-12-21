@@ -1,0 +1,18 @@
+1. Project assumptions (para colares no 1.º campo)
+Assumptions:
+Source data & preservation: The original collection (listingsAndReviews_HW2, 5,555 documents) is kept untouched as a raw backup. All cleaning, transformations, and schema redesigns are applied to a new collection (listings_clean) using MongoDB aggregation pipelines ($out).
+Data types & missing values: Monetary fields (price, cleaning_fee, security_deposit) are stored as Decimal128 for precision. For analytical computations and Python/pandas compatibility, numeric shadow fields (price_num, cleaning_fee_num, security_deposit_num) are derived as double, treating missing monetary values as 0.
+Empty/redundant fields: Two fields present in the raw schema contain no usable data—transactions (an empty nested object {"transactions": []} across all 5,555 documents) and the root-level review_scores_rating (100% null, while review_scores.review_scores_rating holds 4,081 valid records). Both are assumed irrelevant for analysis.
+Array integrity: The 30 documents where amenities is null are assumed to represent listings with no reported amenities and are normalized to empty arrays ([]).
+
+
+2. Database transformations and re-design (para colares no 2.º campo)
+Transformations & Cleaning:
+Field Removal ($unset): Removed the empty nested object transactions and the redundant root-level review_scores_rating field to reduce document footprint and avoid confusion with review_scores.review_scores_rating.
+Null Normalization ($ifNull): Replaced null values in amenities (30 documents) with empty arrays ([]) to ensure safe execution of array operators such as $size and $unwind.
+Type Conversion ($toDouble): Created numeric helper fields (price_num, cleaning_fee_num, security_deposit_num) from the original Decimal128 fields to streamline aggregations, sorting, and visualization in Python.
+Schema Re-design & Optimization Patterns:
+Computed Pattern: Added pre-calculated fields num_amenities and num_reviews_arr using $size during ingestion so analytical queries do not need to recompute array lengths on every read.
+Indexing Strategy (ESR Rule): (Quando criarem os índices para as vossas Tasks, substituam este ponto pelos índices exatos e pelos números do .explain("executionStats") — ex.: passagem de COLLSCAN para IXSCAN e redução de totalDocsExamined e executionTimeMillis.)
+Array Growth Consideration: The reviews array averages ~27 elements per listing but reaches up to 533 reviews in a single document. (Se decidirem separar reviews para uma coleção própria com o Reference Pattern, documentem aqui essa nova coleção; caso contrário, indiquem que se manteve embedded por se tratar de um dataset estático e de leitura conjunta).
+
